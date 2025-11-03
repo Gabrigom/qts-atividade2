@@ -18,10 +18,10 @@ async def list_posts():
     try:
         posts = await post_service.get_all_posts()
         return posts
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Erro ao buscar posts da API externa"
+            detail="Erro ao buscar posts da API externa",
         )
 
 
@@ -33,15 +33,15 @@ async def get_post(post_id: int):
         if not post:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Post com id {post_id} não encontrado"
+                detail=f"Post com id {post_id} não encontrado",
             )
         return post
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Erro ao buscar post da API externa"
+            detail="Erro ao buscar post da API externa",
         )
 
 
@@ -51,8 +51,8 @@ async def create_post(post: PostCreate):
     try:
         new_post = await post_service.create_post(post)
         return new_post
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Erro ao criar post na API externa"
+            detail="Erro ao criar post na API externa",
         )

@@ -1,8 +1,9 @@
-import pytest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 from app.models import Post
 
+
 # TESTES DE SUCESSO
+
 
 def test_read_root(client):
     """Testa a rota raiz - Sucesso"""
@@ -10,12 +11,13 @@ def test_read_root(client):
     assert response.status_code == 200
     assert response.json() == {"message": "Posts API está funcionando!"}
 
+
 @patch("app.main.post_service.get_all_posts")
 def test_list_posts_success(mock_get_all, client, sample_posts_list):
     """Testa listagem de posts com mock - Sucesso"""
     # Configurar o mock para retornar a lista de posts
     mock_get_all.return_value = sample_posts_list
-    
+
     response = client.get("/posts")
 
     assert response.status_code == 200
@@ -24,6 +26,7 @@ def test_list_posts_success(mock_get_all, client, sample_posts_list):
     assert len(data) == 3
     assert data[0]["title"] == "Post 1"
     mock_get_all.assert_called_once()
+
 
 @patch("app.main.post_service.get_post_by_id")
 def test_get_post_by_id_success(mock_get_by_id, client, sample_post):
@@ -39,6 +42,7 @@ def test_get_post_by_id_success(mock_get_by_id, client, sample_post):
     assert data["title"] == "Post de Teste"
     assert "body" in data
     mock_get_by_id.assert_called_once_with(1)
+
 
 @patch("app.main.post_service.create_post")
 def test_create_post_success(mock_create, client, sample_post, new_post_data):
@@ -56,7 +60,9 @@ def test_create_post_success(mock_create, client, sample_post, new_post_data):
     assert "id" in data
     mock_create.assert_called_once()
 
-# TESTES DE FALHA (ESPERADA)
+
+# TESTES DE FALHA ESPERADA
+
 
 @patch("app.main.post_service.get_post_by_id")
 def test_get_post_not_found(mock_get_by_id, client):
@@ -70,6 +76,7 @@ def test_get_post_not_found(mock_get_by_id, client):
     assert "não encontrado" in response.json()["detail"].lower()
     mock_get_by_id.assert_called_once_with(9999)
 
+
 @patch("app.main.post_service.get_all_posts")
 def test_list_posts_api_error(mock_get_all, client):
     """Testa erro na API externa ao listar - Falha Esperada"""
@@ -81,6 +88,7 @@ def test_list_posts_api_error(mock_get_all, client):
     assert response.status_code == 503
     assert "erro" in response.json()["detail"].lower()
     mock_get_all.assert_called_once()
+
 
 @patch("app.main.post_service.create_post")
 def test_create_post_api_error(mock_create, client, new_post_data):

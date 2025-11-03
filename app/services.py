@@ -2,6 +2,7 @@ import httpx
 from typing import List, Optional
 from app.models import Post, PostCreate
 
+
 class PostService:
     BASE_URL = "https://jsonplaceholder.typicode.com"
 
@@ -26,8 +27,7 @@ class PostService:
         """Cria um novo post na API externa"""
         async with httpx.AsyncClient() as client:
             response = await client.post(
-                f"{self.BASE_URL}/posts",
-                json=post_data.model_dump()
+                f"{self.BASE_URL}/posts", json=post_data.model_dump()
             )
             response.raise_for_status()
             return Post(**response.json())

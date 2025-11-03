@@ -7,6 +7,7 @@ class Post(BaseModel):
     body: str
     userId: int
 
+
 class PostCreate(BaseModel):
     title: str
     body: str
