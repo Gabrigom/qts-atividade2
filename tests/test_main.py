@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import patch, AsyncMock
 from app.models import Post
 
 
@@ -12,10 +12,9 @@ def test_read_root(client):
     assert response.json() == {"message": "Posts API está funcionando!"}
 
 
-@patch("app.main.post_service.get_all_posts")
+@patch("app.main.post_service.get_all_posts", new_callable=AsyncMock)
 def test_list_posts_success(mock_get_all, client, sample_posts_list):
     """Testa listagem de posts com mock - Sucesso"""
-    # Configurar o mock para retornar a lista de posts
     mock_get_all.return_value = sample_posts_list
 
     response = client.get("/posts")
@@ -28,10 +27,9 @@ def test_list_posts_success(mock_get_all, client, sample_posts_list):
     mock_get_all.assert_called_once()
 
 
-@patch("app.main.post_service.get_post_by_id")
+@patch("app.main.post_service.get_post_by_id", new_callable=AsyncMock)
 def test_get_post_by_id_success(mock_get_by_id, client, sample_post):
     """Testa busca de post por ID com mock - Sucesso"""
-    # Configurar o mock para retornar o post
     mock_get_by_id.return_value = sample_post
 
     response = client.get("/posts/1")
@@ -44,10 +42,9 @@ def test_get_post_by_id_success(mock_get_by_id, client, sample_post):
     mock_get_by_id.assert_called_once_with(1)
 
 
-@patch("app.main.post_service.create_post")
+@patch("app.main.post_service.create_post", new_callable=AsyncMock)
 def test_create_post_success(mock_create, client, sample_post, new_post_data):
     """Testa criação de post com mock - Sucesso"""
-    # Configurar o mock para retornar o post criado
     created_post = Post(id=101, **new_post_data)
     mock_create.return_value = created_post
 
@@ -64,10 +61,9 @@ def test_create_post_success(mock_create, client, sample_post, new_post_data):
 # TESTES DE FALHA ESPERADA
 
 
-@patch("app.main.post_service.get_post_by_id")
+@patch("app.main.post_service.get_post_by_id", new_callable=AsyncMock)
 def test_get_post_not_found(mock_get_by_id, client):
     """Testa busca de post inexistente - Falha Esperada"""
-    # Configurar o mock para retornar None (post não encontrado)
     mock_get_by_id.return_value = None
 
     response = client.get("/posts/9999")
@@ -77,10 +73,9 @@ def test_get_post_not_found(mock_get_by_id, client):
     mock_get_by_id.assert_called_once_with(9999)
 
 
-@patch("app.main.post_service.get_all_posts")
+@patch("app.main.post_service.get_all_posts", new_callable=AsyncMock)
 def test_list_posts_api_error(mock_get_all, client):
     """Testa erro na API externa ao listar - Falha Esperada"""
-    # Configurar o mock para lançar exceção
     mock_get_all.side_effect = Exception("Erro de conexão")
 
     response = client.get("/posts")
@@ -90,10 +85,9 @@ def test_list_posts_api_error(mock_get_all, client):
     mock_get_all.assert_called_once()
 
 
-@patch("app.main.post_service.create_post")
+@patch("app.main.post_service.create_post", new_callable=AsyncMock)
 def test_create_post_api_error(mock_create, client, new_post_data):
     """Testa erro ao criar post na API externa - Falha Esperada"""
-    # Configurar o mock para lançar exceção
     mock_create.side_effect = Exception("Erro ao criar")
 
     response = client.post("/posts", json=new_post_data)
